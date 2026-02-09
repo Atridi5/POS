@@ -1,0 +1,4144 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Adon Burger POS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+    <style>
+        :root {
+            /* Ngjyra të errëta dhe elegante */
+            --primary: #121212;
+            --secondary: #1e1e1e;
+            --accent: #ff6b6b;
+            --success: #1dd1a1;
+            --warning: #feca57;
+            --info: #54a0ff;
+            --light: #2d2d2d;
+            --dark: #0a0a0a;
+            --gray: #95a5a6;
+            --light-gray: #3d3d3d;
+            --text-light: #ffffff;
+            --text-dark: #f8f9fa;
+            --border-radius: 12px;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --gradient-primary: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            --gradient-secondary: linear-gradient(135deg, #1e1e1e 0%, #121212 100%);
+            --gradient-success: linear-gradient(135deg, #1dd1a1 0%, #10ac84 100%);
+            --gradient-info: linear-gradient(135deg, #54a0ff 0%, #2e86de 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a1a 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: var(--gradient-secondary);
+        }
+
+        .login-box {
+            background: var(--secondary);
+            padding: 50px 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            border: 1px solid var(--light-gray);
+        }
+
+        .login-logo {
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .login-subtitle {
+            color: var(--gray);
+            margin-bottom: 40px;
+            font-size: 16px;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 18px 22px;
+            margin-bottom: 25px;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: var(--transition);
+            background: var(--primary);
+            color: var(--text-dark);
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 18px;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(255, 107, 107, 0.3);
+        }
+
+        /* App Container */
+        .app-container {
+            display: none;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+
+        /* Mobile Header */
+        .mobile-header {
+            display: none;
+            background: var(--gradient-secondary);
+            color: white;
+            padding: 18px 22px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+            height: 72px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .mobile-header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 100%;
+        }
+
+        .mobile-logo {
+            font-size: 22px;
+            font-weight: 700;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mobile-menu-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 10px 14px;
+            border-radius: 10px;
+            transition: var(--transition);
+        }
+
+        .mobile-menu-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(90deg);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            background: var(--gradient-secondary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            z-index: 100;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+            box-shadow: 10px 0 30px rgba(0, 0, 0, 0.4);
+            border-right: 1px solid var(--light-gray);
+        }
+
+        .sidebar.hidden {
+            transform: translateX(-100%);
+        }
+
+        .logo-section {
+            padding: 40px 30px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 2px solid var(--accent);
+            position: relative;
+        }
+
+        .logo {
+            font-size: 34px;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .logo-subtitle {
+            font-size: 14px;
+            color: var(--gray);
+            font-style: italic;
+            margin-bottom: 25px;
+        }
+
+        .logo-image {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 2px solid var(--accent);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .menu-section {
+            padding: 30px 25px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .menu-title {
+            font-size: 15px;
+            color: var(--gray);
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .menu-btn {
+            width: 100%;
+            padding: 20px 25px;
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            color: var(--text-dark);
+            font-size: 16px;
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 107, 107, 0.2);
+            border-color: var(--accent);
+            transform: translateX(8px);
+        }
+
+        .menu-btn.active {
+            background: var(--gradient-primary);
+            border-color: transparent;
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        .menu-icon {
+            font-size: 20px;
+            color: var(--gray);
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .menu-btn.active .menu-icon {
+            color: white;
+        }
+
+        .full-history-btn {
+            width: 100%;
+            padding: 20px;
+            margin-top: 30px;
+            background: var(--gradient-success);
+            border: none;
+            border-radius: var(--border-radius);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 8px 20px rgba(29, 209, 161, 0.3);
+        }
+
+        .full-history-btn:hover {
+            transform: translateX(8px);
+            box-shadow: 0 12px 25px rgba(29, 209, 161, 0.4);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 320px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.expanded {
+            margin-left: 0;
+        }
+
+        .header {
+            padding: 30px 40px;
+            background: var(--secondary);
+            border-bottom: 1px solid var(--light-gray);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 25px;
+        }
+
+        .header h1 {
+            color: var(--text-light);
+            font-size: 34px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 16px 30px;
+            border-radius: var(--border-radius);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-success {
+            background: var(--gradient-success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(29, 209, 161, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff4757 0%, #ff6b81 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(255, 71, 87, 0.4);
+        }
+
+        .btn-info {
+            background: var(--gradient-info);
+            color: white;
+        }
+
+        .btn-info:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(84, 160, 255, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #feca57 0%, #ff9f43 100%);
+            color: #2d3436;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(254, 202, 87, 0.4);
+        }
+
+        /* Print Button */
+        .print-btn {
+            background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+            color: white;
+        }
+
+        .print-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(155, 89, 182, 0.4);
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding: 35px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            background: var(--primary);
+        }
+
+        /* Price Section */
+        .price-section {
+            background: var(--secondary);
+            border-radius: var(--border-radius);
+            padding: 35px;
+            margin-bottom: 35px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--light-gray);
+            display: none;
+        }
+
+        .price-section.active {
+            display: block;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .price-title {
+            font-size: 26px;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .price-input-container {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .price-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            border: 2px solid var(--light-gray);
+            background: var(--primary);
+            color: var(--text-dark);
+            font-size: 30px;
+            font-weight: 700;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .price-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2);
+        }
+
+        .currency-symbol {
+            font-size: 30px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .price-btn {
+            padding: 20px 35px;
+            background: var(--gradient-success);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .price-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(29, 209, 161, 0.4);
+        }
+
+        .current-price-display {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-light);
+            text-align: center;
+            margin-top: 30px;
+            padding: 25px;
+            background: var(--light);
+            border-radius: var(--border-radius);
+            border: 2px solid var(--accent);
+        }
+
+        /* Products Container */
+        .products-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 28px;
+            padding: 10px;
+            margin-bottom: 35px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .product-card {
+            background: var(--secondary);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--light-gray);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border-color: var(--accent);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .product-info {
+            padding: 25px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-name {
+            font-size: 19px;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .product-description {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 20px;
+            flex: 1;
+            line-height: 1.6;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .product-price {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--success);
+        }
+
+        .add-to-cart-btn {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .add-to-cart-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        /* Category Tabs */
+        .category-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 28px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            scrollbar-width: thin;
+        }
+
+        .category-tab {
+            padding: 14px 26px;
+            background: var(--secondary);
+            border: 1px solid var(--light-gray);
+            border-radius: 30px;
+            font-weight: 600;
+            color: var(--gray);
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .category-tab:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-3px);
+        }
+
+        .category-tab.active {
+            background: var(--gradient-primary);
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        /* Order Container */
+        .order-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            height: 520px;
+        }
+
+        .current-order {
+            background: var(--secondary);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--light-gray);
+        }
+
+        .order-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .order-items {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 25px;
+        }
+
+        .order-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--light-gray);
+            gap: 20px;
+        }
+
+        .item-name {
+            font-weight: 500;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .item-image-small {
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid var(--light-gray);
+        }
+
+        .item-quantity {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .quantity-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: var(--light);
+            color: var(--text-dark);
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .quantity-btn:hover {
+            background: var(--accent);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .quantity-value {
+            font-size: 20px;
+            font-weight: 600;
+            min-width: 40px;
+            text-align: center;
+            color: var(--text-light);
+        }
+
+        .item-price {
+            text-align: right;
+            font-weight: 600;
+            font-size: 18px;
+            color: var(--success);
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .item-action-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .edit-item-btn {
+            background: rgba(84, 160, 255, 0.2);
+            color: var(--info);
+        }
+
+        .edit-item-btn:hover {
+            background: var(--info);
+            color: white;
+        }
+
+        .delete-item-btn {
+            background: rgba(255, 107, 107, 0.2);
+            color: var(--accent);
+        }
+
+        .delete-item-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .order-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 30px;
+            font-weight: 700;
+            padding-top: 25px;
+            border-top: 2px solid var(--accent);
+            color: var(--text-light);
+        }
+
+        /* History Section */
+        .history-section {
+            background: var(--secondary);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--light-gray);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .history-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .history-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .history-btn {
+            padding: 12px 20px;
+            background: var(--light);
+            color: var(--text-dark);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .history-btn:hover {
+            background: var(--accent);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .history-btn.active {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 20px;
+            border-bottom: 1px solid var(--light-gray);
+            cursor: pointer;
+            transition: var(--transition);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            background: var(--light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 107, 107, 0.1);
+            transform: translateX(5px);
+        }
+
+        .history-item.selected {
+            background: rgba(255, 107, 107, 0.2);
+            border-left: 4px solid var(--accent);
+        }
+
+        .history-item-content {
+            flex: 1;
+        }
+
+        .history-date {
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+
+        .history-category {
+            font-size: 13px;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+
+        .history-total {
+            font-weight: 700;
+            color: var(--success);
+            font-size: 17px;
+        }
+
+        .history-item-actions {
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .history-item:hover .history-item-actions {
+            opacity: 1;
+        }
+
+        .history-action-btn {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .history-edit-btn {
+            background: rgba(84, 160, 255, 0.2);
+            color: var(--info);
+        }
+
+        .history-edit-btn:hover {
+            background: var(--info);
+            color: white;
+        }
+
+        .history-delete-btn {
+            background: rgba(255, 107, 107, 0.2);
+            color: var(--accent);
+        }
+
+        .history-delete-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Full Page History Modal */
+        .history-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--primary);
+            z-index: 10000;
+            overflow: hidden;
+            flex-direction: column;
+        }
+
+        .history-modal.active {
+            display: flex;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .history-modal-header {
+            padding: 25px 30px;
+            background: var(--gradient-secondary);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--accent);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .history-modal-title {
+            font-size: 26px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .history-modal-tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid var(--light-gray);
+            overflow-x: auto;
+        }
+
+        .history-tab {
+            padding: 20px 30px;
+            background: none;
+            border: none;
+            color: var(--gray);
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+        }
+
+        .history-tab:hover {
+            color: var(--text-light);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .history-tab.active {
+            color: var(--accent);
+            background: rgba(255, 107, 107, 0.1);
+            border-bottom-color: var(--accent);
+        }
+
+        .close-full-history {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 32px;
+            cursor: pointer;
+            padding: 8px 12px;
+            transition: var(--transition);
+            border-radius: 8px;
+        }
+
+        .close-full-history:hover {
+            transform: rotate(90deg);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .history-modal-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        /* Stats Container */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: var(--secondary);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--light-gray);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .stat-title {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 1.2px;
+        }
+
+        .stat-value {
+            font-size: 34px;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+
+        .stat-subvalue {
+            font-size: 17px;
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        /* Filter Container */
+        .filter-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+            padding: 30px;
+            background: var(--secondary);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--light-gray);
+        }
+
+        .search-input {
+            padding: 18px 25px;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: var(--transition);
+            background: var(--primary);
+            color: var(--text-dark);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2);
+        }
+
+        .date-filter {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .date-input {
+            padding: 16px;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            font-size: 15px;
+            flex: 1;
+            min-width: 150px;
+            background: var(--primary);
+            color: var(--text-dark);
+        }
+
+        .filter-btn {
+            padding: 16px 28px;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(255, 107, 107, 0.3);
+        }
+
+        .export-btn {
+            padding: 16px 28px;
+            background: var(--gradient-success);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(29, 209, 161, 0.3);
+        }
+
+        /* History Table */
+        .history-table-container {
+            background: var(--secondary);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            margin-top: 25px;
+            border: 1px solid var(--light-gray);
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        .history-table th {
+            background: var(--gradient-secondary);
+            color: var(--text-light);
+            padding: 20px 25px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .history-table td {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--light-gray);
+            vertical-align: middle;
+            color: var(--text-dark);
+        }
+
+        .history-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .history-type {
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .sale-type {
+            background: rgba(29, 209, 161, 0.2);
+            color: var(--success);
+        }
+
+        .supply-type {
+            background: rgba(84, 160, 255, 0.2);
+            color: var(--info);
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .table-action-btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .table-edit-btn {
+            background: rgba(84, 160, 255, 0.2);
+            color: var(--info);
+        }
+
+        .table-edit-btn:hover {
+            background: var(--info);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .table-delete-btn {
+            background: rgba(255, 107, 107, 0.2);
+            color: var(--accent);
+        }
+
+        .table-delete-btn:hover {
+            background: var(--accent);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Mobile Overlay */
+        .mobile-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 99;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .mobile-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            color: var(--gray);
+            font-size: 17px;
+            font-style: italic;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: var(--secondary);
+            border-radius: var(--border-radius);
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--light-gray);
+            animation: modalSlideIn 0.4s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 25px 30px;
+            background: var(--gradient-secondary);
+            color: white;
+            border-bottom: 2px solid var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 28px;
+            cursor: pointer;
+            padding: 5px 10px;
+            transition: var(--transition);
+            border-radius: 8px;
+        }
+
+        .close-btn:hover {
+            transform: rotate(90deg);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-body {
+            padding: 30px;
+            color: var(--text-dark);
+        }
+
+        .modal-actions {
+            padding: 25px 30px;
+            display: flex;
+            gap: 20px;
+            justify-content: flex-end;
+            border-top: 1px solid var(--light-gray);
+            background: var(--light);
+        }
+
+        /* Edit Order Item Modal */
+        .edit-item-modal {
+            max-width: 400px;
+        }
+
+        .edit-item-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 15px;
+        }
+
+        .form-input {
+            padding: 15px;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            background: var(--primary);
+            color: var(--text-dark);
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        /* Date Picker */
+        .date-picker-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .date-picker-modal {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            margin-top: 10px;
+            background: var(--secondary);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            z-index: 1000;
+            min-width: 300px;
+            border: 1px solid var(--light-gray);
+        }
+
+        .date-picker-modal.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .date-picker-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .date-picker-title {
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 18px;
+        }
+
+        .date-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .date-picker-day {
+            padding: 12px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-dark);
+        }
+
+        .date-picker-day:hover {
+            background: var(--light);
+        }
+
+        .date-picker-day.selected {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 300px;
+            }
+            
+            .main-content {
+                margin-left: 300px;
+            }
+            
+            .order-container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            
+            .order-items {
+                max-height: 350px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .mobile-header {
+                display: block;
+            }
+            
+            .sidebar {
+                transform: translateX(-100%);
+                width: 85%;
+                max-width: 350px;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                margin-top: 72px;
+            }
+            
+            .header {
+                padding: 25px;
+            }
+            
+            .content-area {
+                padding: 25px;
+            }
+            
+            .products-container {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 20px;
+            }
+            
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .filter-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .order-item {
+                grid-template-columns: 1fr auto;
+                gap: 15px;
+            }
+            
+            .item-name {
+                grid-column: 1 / -1;
+            }
+            
+            .item-quantity, .item-price, .item-actions {
+                justify-self: start;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 28px;
+                justify-content: center;
+                text-align: center;
+            }
+            
+            .controls {
+                justify-content: center;
+            }
+            
+            .btn, .print-btn {
+                padding: 14px 22px;
+                font-size: 14px;
+                flex: 1;
+                justify-content: center;
+                min-height: 50px;
+            }
+            
+            .price-input-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .price-input {
+                min-width: 100%;
+                font-size: 26px;
+            }
+            
+            .price-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .category-tabs {
+                padding: 10px 0;
+            }
+            
+            .category-tab {
+                padding: 12px 22px;
+                font-size: 14px;
+            }
+            
+            .product-card {
+                min-height: 350px;
+            }
+            
+            .product-image {
+                height: 160px;
+            }
+            
+            .history-controls {
+                justify-content: center;
+            }
+            
+            .history-btn {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .history-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .order-item-actions {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .login-box {
+                padding: 40px 25px;
+            }
+            
+            .mobile-logo {
+                font-size: 20px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .btn, .print-btn {
+                font-size: 13px;
+                padding: 12px 18px;
+            }
+            
+            .price-title {
+                font-size: 22px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            
+            .products-container {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+            
+            .product-card {
+                min-height: 320px;
+            }
+            
+            .product-image {
+                height: 150px;
+            }
+            
+            .order-title {
+                font-size: 20px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            
+            .history-title {
+                font-size: 20px;
+            }
+            
+            .history-modal-header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+            
+            .history-modal-tabs {
+                justify-content: center;
+            }
+            
+            .history-tab {
+                padding: 15px 20px;
+                font-size: 14px;
+            }
+            
+            .filter-container {
+                padding: 25px;
+            }
+            
+            .date-filter {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .date-input {
+                width: 100%;
+            }
+            
+            .modal-content {
+                margin: 10px;
+            }
+        }
+
+        /* Touch Optimizations */
+        @media (hover: none) and (pointer: coarse) {
+            .btn, .menu-btn, .product-card, .history-item, .category-tab {
+                min-height: 48px;
+            }
+            
+            .quantity-btn {
+                width: 42px;
+                height: 42px;
+                font-size: 20px;
+            }
+            
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+            
+            .item-action-btn, .history-action-btn {
+                padding: 10px 15px;
+                min-height: 40px;
+            }
+            
+            .menu-btn {
+                padding: 22px 25px;
+            }
+            
+            .add-to-cart-btn {
+                padding: 15px 25px;
+                min-height: 48px;
+            }
+            
+            .history-item-actions {
+                opacity: 1;
+            }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--secondary);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff5252;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease;
+        }
+
+        /* Invoice for Printing */
+        .invoice {
+            display: none;
+            padding: 40px;
+            background: white;
+            color: #121212;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-completed {
+            background: rgba(29, 209, 161, 0.2);
+            color: var(--success);
+        }
+
+        .status-pending {
+            background: rgba(254, 202, 87, 0.2);
+            color: var(--warning);
+        }
+
+        .status-cancelled {
+            background: rgba(255, 107, 107, 0.2);
+            color: var(--accent);
+        }
+
+        /* Complete Order Button */
+        .complete-order-btn {
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--gradient-success);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .complete-order-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(29, 209, 161, 0.4);
+        }
+
+        /* Start Day Button */
+        .start-day-btn {
+            background: linear-gradient(135deg, #8e44ad 0%, #9b59b6 100%);
+            color: white;
+        }
+
+        .start-day-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(142, 68, 173, 0.4);
+        }
+
+        .end-day-btn {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+
+        .end-day-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(231, 76, 60, 0.4);
+        }
+
+        /* Add to Cart Button on Image */
+        .add-to-cart-image-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            z-index: 2;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .add-to-cart-image-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .product-card {
+            position: relative;
+        }
+
+        /* Day Info */
+        .day-info {
+            background: var(--secondary);
+            padding: 15px 25px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            border: 1px solid var(--light-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .day-info-text {
+            font-size: 16px;
+            color: var(--text-light);
+        }
+
+        .day-info-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--success);
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-box">
+            <div class="login-logo">Adon Burger</div>
+            <div class="login-subtitle">Sistemi i Menaxhimit të Ushqimit</div>
+            
+            <input type="text" class="login-input" id="usernameInput" placeholder="Username" value="admin">
+            <input type="password" class="login-input" id="passwordInput" placeholder="Password" value="admin">
+            
+            <button class="login-btn" id="loginBtn">
+                <i class="fas fa-sign-in-alt"></i>
+                Hyr në Sistem
+            </button>
+            
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--light-gray); color: var(--gray); font-size: 14px;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <i class="fas fa-info-circle" style="color: var(--accent);"></i>
+                    <span>Kredencialet default: admin / admin</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Container -->
+    <div class="app-container" id="appContainer">
+        <!-- Mobile Header -->
+        <div class="mobile-header" id="mobileHeader">
+            <div class="mobile-header-content">
+                <div class="mobile-logo">
+                    <i class="fas fa-hamburger"></i>
+                    Adon Burger
+                </div>
+                <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Overlay -->
+        <div class="mobile-overlay" id="mobileOverlay"></div>
+
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="logo-section">
+                <div class="logo">Adon Burger</div>
+                <div class="logo-subtitle">Sistemi i Menaxhimit të Ushqimit</div>
+                <img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" 
+                     alt="Adon Burger" class="logo-image">
+            </div>
+            
+            <div class="menu-section">
+                <div class="menu-title">Menu Kryesore</div>
+                <button class="menu-btn active" data-menu="pos">
+                    <span>POS Sistemi</span>
+                    <i class="fas fa-cash-register menu-icon"></i>
+                </button>
+                <button class="menu-btn" data-menu="mishi">
+                    <span>Furnizim Mishi</span>
+                    <i class="fas fa-drumstick-bite menu-icon"></i>
+                </button>
+                <button class="menu-btn" data-menu="zeka">
+                    <span>Furnizim Xhevat</span>
+                    <i class="fas fa-carrot menu-icon"></i>
+                </button>
+                <button class="menu-btn" data-menu="arjani">
+                    <span>Furnizim Arjani</span>
+                    <i class="fas fa-wheat-alt menu-icon"></i>
+                </button>
+                <button class="menu-btn" data-menu="linda">
+                    <span>Furnizim Linda</span>
+                    <i class="fas fa-cheese menu-icon"></i>
+                </button>
+                <button class="menu-btn" data-menu="adoni">
+                    <span>Furnizim Adoni</span>
+                    <i class="fas fa-truck menu-icon"></i>
+                </button>
+                <button class="menu-btn" data-menu="bylmet">
+                    <span>Furnizim Bylmet</span>
+                    <i class="fas fa-box menu-icon"></i>
+                </button>
+                <button class="menu-btn" data-menu="bukë">
+                    <span>Furnizim Bukë</span>
+                    <i class="fas fa-bread-slice menu-icon"></i>
+                </button>
+                <button class="menu-btn" data-menu="pije">
+                    <span>Furnizim Pije</span>
+                    <i class="fas fa-wine-bottle menu-icon"></i>
+                </button>
+                <button class="menu-btn" data-menu="pomfrit">
+                    <span>Furnizim Pomfrit</span>
+                    <i class="fas fa-french-fries menu-icon"></i>
+                </button>
+                <button class="menu-btn" data-menu="atridi">
+                    <span>Furnizim Atridi</span>
+                    <i class="fas fa-shopping-basket menu-icon"></i>
+                </button>
+                
+                <!-- Full History Button -->
+                <button class="full-history-btn" id="fullHistoryMenuBtn">
+                    <i class="fas fa-history"></i>
+                    Historia e Plotë
+                </button>
+
+                <!-- Logout Button -->
+                <button class="menu-btn" id="logoutBtn" style="margin-top: 30px; background: rgba(255, 107, 107, 0.1);">
+                    <span>Dil</span>
+                    <i class="fas fa-sign-out-alt menu-icon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <div class="header">
+                <h1 id="pageTitle"><i class="fas fa-cash-register"></i> POS Sistemi</h1>
+                <div class="controls">
+                    <button class="btn btn-success" id="newOrderBtn">
+                        <i class="fas fa-plus"></i> Shto Porosi
+                    </button>
+                    <button class="btn btn-danger" id="clearOrderBtn">
+                        <i class="fas fa-trash"></i> Fshi Porosi
+                    </button>
+                    <button class="btn btn-info" id="dateFilterBtn">
+                        <i class="fas fa-calendar-alt"></i> Filtro Datën
+                    </button>
+                    <button class="btn print-btn" id="printOrderBtn">
+                        <i class="fas fa-print"></i> Print Porosi
+                    </button>
+                    <button class="btn start-day-btn" id="startDayBtn">
+                        <i class="fas fa-play-circle"></i> Fillo Ditën
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Day Info -->
+                <div class="day-info" id="dayInfo" style="display: none;">
+                    <div class="day-info-text">
+                        <i class="fas fa-calendar-day"></i> Dita e Sotme 
+                        <span id="currentDayDate"></span>
+                    </div>
+                    <div class="day-info-text">
+                        Shitjet e ditës: <span class="day-info-value" id="todaySalesCount">0</span>
+                        | Totali: <span class="day-info-value" id="todaySalesTotal">0.00 €</span>
+                    </div>
+                </div>
+
+                <!-- Price Section -->
+                <div class="price-section" id="priceSection">
+                    <div class="price-title">
+                        <i class="fas fa-euro-sign"></i>
+                        Vendos Çmimin e Furnizimit për <span id="selectedMenuName">Mishi</span>
+                    </div>
+                    <div class="price-input-container">
+                        <input type="number" class="price-input" id="priceInput" placeholder="0.00" step="0.01" min="0">
+                        <div class="currency-symbol">€</div>
+                        <button class="price-btn" id="savePriceBtn">
+                            <i class="fas fa-save"></i> Ruaj Çmimin
+                        </button>
+                    </div>
+                    <div class="current-price-display">
+                        Çmimi aktual për <span id="currentPriceCategory">Mishi</span>: 
+                        <span id="currentPriceValue">0.00</span> €
+                    </div>
+                </div>
+
+                <!-- Date Picker Modal -->
+                <div class="date-picker-container">
+                    <div class="date-picker-modal" id="datePickerModal">
+                        <div class="date-picker-header">
+                            <div class="date-picker-title">Zgjidh Datën</div>
+                            <button class="close-btn" id="closeDatePicker">&times;</button>
+                        </div>
+                        <div class="date-picker-grid" id="datePickerGrid">
+                            <!-- Dates will be generated here -->
+                        </div>
+                        <div style="margin-top: 20px; display: flex; gap: 12px; align-items: center;">
+                            <input type="date" class="form-input" id="customDateInput" style="flex: 1;">
+                            <button class="btn btn-primary" id="goToDateBtn" style="white-space: nowrap;">
+                                <i class="fas fa-search"></i> Shiko
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category Tabs -->
+                <div class="category-tabs" id="categoryTabs">
+                    <!-- Category tabs will be dynamically added here -->
+                </div>
+
+                <!-- Products Container -->
+                <div class="products-container" id="productsContainer">
+                    <!-- Products will be displayed here -->
+                </div>
+
+                <!-- Order & History Section -->
+                <div class="order-container">
+                    <div class="current-order">
+                        <div class="order-title">
+                            <span>🛒 Porosia Aktuale</span>
+                            <span id="orderDate"></span>
+                        </div>
+                        <div class="order-items" id="orderItems">
+                            <div class="empty-state">Asnjë produkt në porosi. Klikoni një produkt për të filluar.</div>
+                        </div>
+                        <div class="order-total">
+                            <span>TOTALI:</span>
+                            <span id="orderTotal">0.00 €</span>
+                        </div>
+                        <button class="complete-order-btn" id="completeOrderBtn" style="display: none;">
+                            <i class="fas fa-check-circle"></i> Përfundo Porosinë
+                        </button>
+                    </div>
+
+                    <div class="history-section">
+                        <div class="history-header">
+                            <div class="history-title">
+                                <i class="fas fa-history"></i> Historia e Fundit
+                            </div>
+                            <div class="history-controls">
+                                <button class="history-btn active" id="filterToday">Sot</button>
+                                <button class="history-btn" id="filterWeek">Javën</button>
+                                <button class="history-btn" id="filterMonth">Muajin</button>
+                                <button class="history-btn" id="filterAll">Të Gjitha</button>
+                            </div>
+                        </div>
+                        <div class="history-list" id="historyList">
+                            <div class="empty-state">Asnjë regjistrim në histori.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full Page History Modal -->
+        <div class="history-modal" id="fullHistoryModal">
+            <div class="history-modal-header">
+                <div class="history-modal-title" id="fullHistoryTitle">Historia e Plotë - Të Gjitha Regjistrimet</div>
+                <div>
+                    <button class="close-full-history" id="closeFullHistoryBtn">&times;</button>
+                </div>
+            </div>
+            
+            <div class="history-modal-tabs">
+                <button class="history-tab active" data-tab="all">Të Gjitha</button>
+                <button class="history-tab" data-tab="sales">Shitjet</button>
+                <button class="history-tab" data-tab="supplies">Furnizimet</button>
+                <button class="history-tab" data-tab="today">Sot</button>
+            </div>
+            
+            <div class="history-modal-content">
+                <div class="stats-container" id="historyStats">
+                    <!-- Statistics will be displayed here -->
+                </div>
+                
+                <div class="filter-container">
+                    <input type="text" class="search-input" id="historySearch" placeholder="🔍 Kërko sipas datës, kategorisë, ose shënimit...">
+                    <div class="date-filter">
+                        <input type="date" class="date-input" id="startDate">
+                        <span style="color: var(--gray);">deri</span>
+                        <input type="date" class="date-input" id="endDate">
+                        <button class="filter-btn" id="applyDateFilter">Filtro</button>
+                    </div>
+                    <button class="export-btn" id="exportHistoryBtn">
+                        <i class="fas fa-download"></i> Export CSV
+                    </button>
+                </div>
+                
+                <div class="history-table-container">
+                    <div id="fullHistoryContent">
+                        <!-- Full history will be displayed here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Item Modal -->
+        <div class="modal edit-item-modal" id="editItemModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-title">Ndrysho Artikullin</div>
+                    <button class="close-btn" id="closeEditModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form class="edit-item-form" id="editItemForm">
+                        <div class="form-group">
+                            <label class="form-label">Emri i Artikullit</label>
+                            <input type="text" class="form-input" id="editItemName" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Çmimi (€)</label>
+                            <input type="number" class="form-input" id="editItemPrice" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Sasia</label>
+                            <input type="number" class="form-input" id="editItemQuantity" min="1">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-success" id="saveEditBtn">
+                        <i class="fas fa-save"></i> Ruaj Ndryshimet
+                    </button>
+                    <button class="btn btn-danger" id="cancelEditBtn">
+                        <i class="fas fa-times"></i> Anulo
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Confirmation Modal -->
+        <div class="modal" id="deleteModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-title">Konfirmo Fshirjen</div>
+                    <button class="close-btn" id="closeDeleteModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p id="deleteMessage">Jeni i sigurt që doni ta fshini këtë artikull?</p>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-danger" id="confirmDeleteBtn">
+                        <i class="fas fa-trash"></i> Po, Fshi
+                    </button>
+                    <button class="btn btn-success" id="cancelDeleteBtn">
+                        <i class="fas fa-times"></i> Anulo
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit History Modal -->
+        <div class="modal" id="editHistoryModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-title">Ndrysho Regjistrimin</div>
+                    <button class="close-btn" id="closeEditHistoryModal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form class="edit-item-form" id="editHistoryForm">
+                        <div class="form-group">
+                            <label class="form-label">Data</label>
+                            <input type="datetime-local" class="form-input" id="editHistoryDate">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Vlera (€)</label>
+                            <input type="number" class="form-input" id="editHistoryValue" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Shënim</label>
+                            <textarea class="form-input" id="editHistoryNote" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-success" id="saveHistoryEditBtn">
+                        <i class="fas fa-save"></i> Ruaj Ndryshimet
+                    </button>
+                    <button class="btn btn-danger" id="cancelHistoryEditBtn">
+                        <i class="fas fa-times"></i> Anulo
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Invoice for Printing -->
+        <div class="invoice" id="invoice">
+            <div style="text-align: center; margin-bottom: 30px; border-bottom: 3px solid #ff6b6b; padding-bottom: 20px;">
+                <h1 style="color: #121212; font-size: 32px; font-weight: 800; margin-bottom: 10px;">Adon Burger</h1>
+                <div style="color: #666; font-size: 18px; margin-bottom: 10px;">Fatura / Porosi</div>
+                <div style="color: #888; font-size: 16px;" id="invoiceDate"></div>
+                <div style="color: #888; font-size: 14px;">ID: <span id="invoiceId"></span></div>
+            </div>
+            <div id="invoiceItems">
+                <!-- Invoice items will be added here -->
+            </div>
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 3px solid #ff6b6b; font-size: 24px; font-weight: bold; color: #121212; display: flex; justify-content: space-between;">
+                <div>TOTALI:</div>
+                <div id="invoiceTotal">0.00 €</div>
+            </div>
+            <div style="text-align: center; margin-top: 40px; color: #888; font-style: italic; padding-top: 20px; border-top: 1px solid #ddd;">
+                Faleminderit për porosinë tuaj!<br>
+                Telefon: 044-XXX-XXX<br>
+                Adresa: ...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database simuluese
+        let database = {
+            currentOrder: {
+                id: Date.now(),
+                date: getFormattedDate(new Date()),
+                items: [],
+                total: 0
+            },
+            supplyPrices: JSON.parse(localStorage.getItem('adon_supply_prices')) || {
+                mishi: 0,
+                zeka: 0,
+                arjani: 0,
+                linda: 0,
+                adoni: 0,
+                bylmet: 0,
+                'bukë': 0,
+                pije: 0,
+                pomfrit: 0,
+                atridi: 0
+            },
+            supplyHistory: JSON.parse(localStorage.getItem('adon_supply_history')) || [],
+            salesHistory: JSON.parse(localStorage.getItem('adon_sales_history')) || [],
+            dayStarted: localStorage.getItem('adon_day_started') === 'true',
+            dayStartTime: localStorage.getItem('adon_day_start_time') || null
+        };
+
+        // Funksion për formatimin e datës
+        function getFormattedDate(date) {
+            const day = date.getDate().toString().padStart(2, '0');
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const year = date.getFullYear();
+            const hours = date.getHours().toString().padStart(2, '0');
+            const minutes = date.getMinutes().toString().padStart(2, '0');
+            return `${day}/${month}/${year} ${hours}:${minutes}`;
+        }
+
+        // Funksion për krahasimin e datës (vetëm data pa kohë)
+        function isSameDay(date1, date2) {
+            return date1.getDate() === date2.getDate() &&
+                   date1.getMonth() === date2.getMonth() &&
+                   date1.getFullYear() === date2.getFullYear();
+        }
+
+        // Produktet me foto të përditësuara
+        const products = {
+            hamburger: [
+                { 
+                    id: 1, 
+                    name: "Classic Burger", 
+                    price: 2, 
+                    category: "hamburger",
+                    image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Pule e freskët, sallatë, domate, qepë, salcë speciale"
+                },
+                { 
+                    id: 2, 
+                    name: "Chicken Burger", 
+                    price: 2.5, 
+                    category: "hamburger",
+                    image: "https://images.unsplash.com/photo-1603064752734-4c48eff53d05?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "File pule i skuqur, marule, majonez, pickles"
+                },
+                { 
+                    id: 3, 
+                    name: "Double Burger", 
+                    price: 3.5, 
+                    category: "hamburger",
+                    image: "https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Dy pule, dy fetë djath, speca të skuqur, salcë BBQ"
+                },
+                { 
+                    id: 4, 
+                    name: "Adon Burger", 
+                    price: 3.5, 
+                    category: "hamburger",
+                    image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Pule speciale, djath cheddar, proshutë, salcë Adon"
+                }
+            ],
+            sandwich: [
+                { 
+                    id: 5, 
+                    name: "Toast me proshutë", 
+                    price: 1.5, 
+                    category: "sandwich",
+                    image: "https://images.unsplash.com/photo-1481070414801-51fd732d7184?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Proshutë, djath, bukë toast"
+                },
+                { 
+                    id: 6, 
+                    name: "Sandwich proshutë", 
+                    price: 2, 
+                    category: "sandwich",
+                    image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Proshutë, sallatë, domate, majonez"
+                },
+                { 
+                    id: 7, 
+                    name: "Sandwich pule", 
+                    price: 2.5, 
+                    category: "sandwich",
+                    image: "https://images.unsplash.com/photo-1525351484163-7529414344d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "File pule, salcë e bardhë, perime"
+                },
+                { 
+                    id: 8, 
+                    name: "Sandwich viçi", 
+                    price: 3, 
+                    category: "sandwich",
+                    image: "https://images.unsplash.com/photo-1508373810893-b93eacbe3d50?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Mish viçi, djath, salcë speciale"
+                }
+            ],
+            meat: [
+                { 
+                    id: 9, 
+                    name: "Qebapa (1 copë)", 
+                    price: 0.5, 
+                    category: "meat",
+                    image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Qebapë tradicional shqiptar"
+                },
+                { 
+                    id: 10, 
+                    name: "Qebapa (5 copë)", 
+                    price: 2.5, 
+                    category: "meat",
+                    image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "5 qebapa me speca të skuqur"
+                },
+                { 
+                    id: 11, 
+                    name: "File pule", 
+                    price: 3, 
+                    category: "meat",
+                    image: "https://images.unsplash.com/photo-1599921841143-819065a55cc6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "File pule me erëza"
+                },
+                { 
+                    id: 12, 
+                    name: "Virshle", 
+                    price: 3, 
+                    category: "meat",
+                    image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Virshle me salcë djathi"
+                },
+                { 
+                    id: 13, 
+                    name: "Suxhuk", 
+                    price: 3, 
+                    category: "meat",
+                    image: "https://images.unsplash.com/photo-1600891964092-4316c288032e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Suxhuk tradicional"
+                },
+                { 
+                    id: 14, 
+                    name: "Kombinim", 
+                    price: 5, 
+                    category: "meat",
+                    image: "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Qebapa, virshle, suxhuk dhe pule"
+                }
+            ],
+            salad: [
+                { 
+                    id: 15, 
+                    name: "Sallatë shope", 
+                    price: 3, 
+                    category: "salad",
+                    image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Domate, kastravec, qepë, djath i bardhë"
+                },
+                { 
+                    id: 16, 
+                    name: "Sallatë mix", 
+                    price: 3, 
+                    category: "salad",
+                    image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Sallatë e gjelbër, karrota, ullinj, salcë uthulle"
+                }
+            ],
+            fries: [
+                { 
+                    id: 17, 
+                    name: "Pomfrit", 
+                    price: 2, 
+                    category: "fries",
+                    image: "https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Pomfrit të freskët të skuqur"
+                },
+                { 
+                    id: 18, 
+                    name: "Pomfrit me djath", 
+                    price: 2.5, 
+                    category: "fries",
+                    image: "https://images.unsplash.com/photo-1630384060178-8a37d5b5a6e1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Pomfrit me djath të shkrirë"
+                }
+            ],
+            drinks: [
+                { 
+                    id: 19, 
+                    name: "Kanaqe", 
+                    price: 1, 
+                    category: "drinks",
+                    image: "https://images.unsplash.com/photo-1629203851122-3726ecdf080e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Kanaqe të ftohta"
+                },
+                { 
+                    id: 20, 
+                    name: "Lëngje", 
+                    price: 0.5, 
+                    category: "drinks",
+                    image: "https://images.unsplash.com/photo-1628992682633-bf2d40cb595f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Lëngje frutash të ndryshme"
+                },
+                { 
+                    id: 21, 
+                    name: "Ujë", 
+                    price: 0.5, 
+                    category: "drinks",
+                    image: "https://images.unsplash.com/photo-1523362628745-0c100150b504?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Ujë mineral"
+                },
+                { 
+                    id: 22, 
+                    name: "Ujë me gaz", 
+                    price: 0.5, 
+                    category: "drinks",
+                    image: "https://images.unsplash.com/photo-1523362628745-0c100150b504?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Ujë mineral me gaz"
+                },
+                { 
+                    id: 23, 
+                    name: "Jogurt", 
+                    price: 0.5, 
+                    category: "drinks",
+                    image: "https://images.unsplash.com/photo-1563636619-e9143da7973b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Jogurt i freskët"
+                },
+                { 
+                    id: 24, 
+                    name: "Ajran", 
+                    price: 0.5, 
+                    category: "drinks",
+                    image: "https://images.unsplash.com/photo-1517456837405-e04ca4215411?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Ajran tradicional"
+                }
+            ],
+            extra: [
+                { 
+                    id: 25, 
+                    name: "Speca", 
+                    price: 0.5, 
+                    category: "extra",
+                    image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Speca të skuqur"
+                },
+                { 
+                    id: 26, 
+                    name: "Djath", 
+                    price: 0.5, 
+                    category: "extra",
+                    image: "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Shtesë djath"
+                },
+                { 
+                    id: 27, 
+                    name: "Vezë", 
+                    price: 0.5, 
+                    category: "extra",
+                    image: "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    description: "Vezë të skuqura"
+                }
+            ]
+        };
+
+        // Menu-t
+        const menus = [
+            { id: "pos", name: "POS Sistemi", icon: "fas fa-cash-register", type: "pos" },
+            { id: "mishi", name: "Furnizim Mishi", icon: "fas fa-drumstick-bite", type: "supply" },
+            { id: "zeka", name: "Furnizim Xhevat", icon: "fas fa-carrot", type: "supply" },
+            { id: "arjani", name: "Furnizim Arjani", icon: "fas fa-wheat-alt", type: "supply" },
+            { id: "linda", name: "Furnizim Linda", icon: "fas fa-cheese", type: "supply" },
+            { id: "adoni", name: "Furnizim Adoni", icon: "fas fa-truck", type: "supply" },
+            { id: "bylmet", name: "Furnizim Bylmet", icon: "fas fa-box", type: "supply" },
+            { id: "bukë", name: "Furnizim Bukë", icon: "fas fa-bread-slice", type: "supply" },
+            { id: "pije", name: "Furnizim Pije", icon: "fas fa-wine-bottle", type: "supply" },
+            { id: "pomfrit", name: "Furnizim Pomfrit", icon: "fas fa-french-fries", type: "supply" },
+            { id: "atridi", name: "Furnizim Atridi", icon: "fas fa-shopping-basket", type: "supply" }
+        ];
+
+        // Emrat e kategorive
+        const categoryNames = {
+            'hamburger': '🍔 Hamburgere',
+            'sandwich': '🥪 Sandwiche',
+            'meat': '🥩 Mishra',
+            'salad': '🥗 Sallata',
+            'fries': '🍟 Pomfrit',
+            'drinks': '🥤 Pije',
+            'extra': '➕ Extra'
+        };
+
+        // Variabla globale
+        let currentMenu = "pos";
+        let selectedHistoryItem = null;
+        let currentHistoryFilter = "today";
+        let currentFullHistoryTab = "all";
+        let filteredFullHistory = [];
+        let currentCategory = 'all';
+        let isLoggedIn = false;
+        let selectedDate = null;
+        let currentEditItem = null;
+        let currentDeleteTarget = null;
+
+        // Inicializimi
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+        });
+
+        function initApp() {
+            const savedLogin = localStorage.getItem('adon_login');
+            if (savedLogin === 'true') {
+                login();
+            } else {
+                document.getElementById('loginContainer').style.display = 'flex';
+                document.getElementById('appContainer').style.display = 'none';
+            }
+            
+            document.getElementById('loginBtn').addEventListener('click', handleLogin);
+            document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') handleLogin();
+            });
+            document.getElementById('usernameInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') handleLogin();
+            });
+        }
+
+        function handleLogin() {
+            const username = document.getElementById('usernameInput').value;
+            const password = document.getElementById('passwordInput').value;
+            
+            if (username === 'admin' && password === 'admin') {
+                login();
+                localStorage.setItem('adon_login', 'true');
+            } else {
+                showNotification('Username ose password i gabuar!', 'error');
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('passwordInput').focus();
+            }
+        }
+
+        function login() {
+            isLoggedIn = true;
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'flex';
+            
+            database.currentOrder.date = getFormattedDate(new Date());
+            document.getElementById('orderDate').textContent = getFormattedDate(new Date());
+            loadCategoryTabs();
+            loadProducts();
+            loadHistory();
+            
+            const savedOrder = localStorage.getItem('adon_current_order');
+            if (savedOrder) {
+                database.currentOrder = JSON.parse(savedOrder);
+                updateOrderDisplay();
+            }
+            
+            setupEventListeners();
+            setupTouchEvents();
+            setupResponsive();
+            
+            const today = new Date();
+            const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+            document.getElementById('startDate').valueAsDate = firstDay;
+            document.getElementById('endDate').valueAsDate = today;
+            
+            generateDatePicker();
+            
+            // Kontrollo nëse dita është filluar
+            checkDayStatus();
+        }
+
+        function checkDayStatus() {
+            const dayInfo = document.getElementById('dayInfo');
+            const startDayBtn = document.getElementById('startDayBtn');
+            
+            if (database.dayStarted) {
+                dayInfo.style.display = 'flex';
+                updateTodaySalesInfo();
+                
+                // Ndrysho butonin në header vetëm nëse jemi në POS Sistem
+                if (currentMenu === "pos") {
+                    startDayBtn.style.display = 'flex';
+                    startDayBtn.innerHTML = '<i class="fas fa-stop-circle"></i> Përfundo Ditën';
+                    startDayBtn.className = 'btn end-day-btn';
+                    startDayBtn.id = 'endDayBtn';
+                }
+            } else {
+                dayInfo.style.display = 'none';
+                // Shfaq butonin vetëm në POS Sistem
+                if (currentMenu === "pos") {
+                    startDayBtn.style.display = 'flex';
+                    startDayBtn.innerHTML = '<i class="fas fa-play-circle"></i> Fillo Ditën';
+                    startDayBtn.className = 'btn start-day-btn';
+                    startDayBtn.id = 'startDayBtn';
+                } else {
+                    startDayBtn.style.display = 'none';
+                }
+            }
+        }
+
+        function startDay() {
+            database.dayStarted = true;
+            database.dayStartTime = new Date().toISOString();
+            localStorage.setItem('adon_day_started', 'true');
+            localStorage.setItem('adon_day_start_time', database.dayStartTime);
+            
+            // Fshi historinë e mëparshme të ditës
+            const today = new Date();
+            const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+            const tomorrowStart = todayStart + 86400000;
+            
+            // Fshi porositë e ditës së sotme nga historia
+            database.salesHistory = database.salesHistory.filter(sale => {
+                const saleDate = new Date(sale.id).getTime();
+                return saleDate < todayStart || saleDate >= tomorrowStart;
+            });
+            
+            // Fshi porosinë aktuale
+            createNewOrder();
+            
+            // Fshi porositë e ditës së sotme nga localStorage
+            localStorage.setItem('adon_sales_history', JSON.stringify(database.salesHistory));
+            
+            showNotification('Dita e re e punës u fillua me sukses! Të gjitha porositë e mëparshme të ditës së sotme u fshinë.', 'success');
+            checkDayStatus();
+            loadHistory();
+        }
+
+        function endDay() {
+            if (confirm('Jeni i sigurt që doni të përfundoni ditën e sotme? Kjo do të fshijë të gjitha porositë e ditës së sotme nga historia.')) {
+                // Fshi të gjitha porositë e ditës së sotme
+                const today = new Date();
+                const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+                const tomorrowStart = todayStart + 86400000;
+                
+                // Ruaj porositë e ditës së sotme përpara se të fshihen
+                const todaySales = database.salesHistory.filter(sale => {
+                    const saleDate = new Date(sale.id).getTime();
+                    return saleDate >= todayStart && saleDate < tomorrowStart;
+                });
+                
+                // Krijo një kopje të porosive të ditës së sotme për backup
+                const todaySalesBackup = JSON.stringify(todaySales);
+                
+                // Fshi porositë e ditës së sotme nga historia
+                database.salesHistory = database.salesHistory.filter(sale => {
+                    const saleDate = new Date(sale.id).getTime();
+                    return saleDate < todayStart || saleDate >= tomorrowStart;
+                });
+                
+                // Fshi porosinë aktuale
+                createNewOrder();
+                
+                // Rizero statusin e ditës
+                database.dayStarted = false;
+                database.dayStartTime = null;
+                localStorage.setItem('adon_day_started', 'false');
+                localStorage.removeItem('adon_day_start_time');
+                localStorage.setItem('adon_sales_history', JSON.stringify(database.salesHistory));
+                
+                // Ruaj backup-in e porosive të ditës së sotme
+                localStorage.setItem('adon_today_sales_backup', todaySalesBackup);
+                
+                showNotification('Dita e sotme u përfundua me sukses! Të gjitha porositë e ditës së sotme u fshinë nga historia.', 'success');
+                checkDayStatus();
+                loadHistory();
+                
+                // Rifresko historinë e plotë nëse është e hapur
+                if (document.getElementById('fullHistoryModal').classList.contains('active')) {
+                    loadFullHistoryStats();
+                    applyFullHistoryFilters();
+                }
+            }
+        }
+
+        function updateTodaySalesInfo() {
+            const today = new Date();
+            const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+            const tomorrowStart = todayStart + 86400000;
+            
+            const todaySales = database.salesHistory.filter(sale => {
+                const saleDate = new Date(sale.id).getTime();
+                return saleDate >= todayStart && saleDate < tomorrowStart;
+            });
+            
+            const totalSales = todaySales.reduce((sum, sale) => sum + sale.total, 0);
+            
+            document.getElementById('currentDayDate').textContent = getFormattedDate(today);
+            document.getElementById('todaySalesCount').textContent = todaySales.length;
+            document.getElementById('todaySalesTotal').textContent = totalSales.toFixed(2) + ' €';
+        }
+
+        function logout() {
+            if (confirm('Jeni i sigurt që doni të dilni?')) {
+                isLoggedIn = false;
+                localStorage.removeItem('adon_login');
+                document.getElementById('loginContainer').style.display = 'flex';
+                document.getElementById('appContainer').style.display = 'none';
+                document.getElementById('usernameInput').value = 'admin';
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('usernameInput').focus();
+            }
+        }
+
+        function generateDatePicker() {
+            const grid = document.getElementById('datePickerGrid');
+            const today = new Date();
+            
+            for (let i = 0; i < 30; i++) {
+                const date = new Date();
+                date.setDate(today.getDate() - i);
+                
+                const day = document.createElement('div');
+                day.className = 'date-picker-day';
+                if (i === 0) day.classList.add('selected');
+                
+                day.textContent = date.getDate();
+                day.setAttribute('data-date', date.toISOString().split('T')[0]);
+                
+                day.addEventListener('click', function() {
+                    document.querySelectorAll('.date-picker-day').forEach(d => d.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedDate = this.getAttribute('data-date');
+                });
+                
+                grid.appendChild(day);
+            }
+        }
+
+        function setupEventListeners() {
+            // Menu buttons
+            document.querySelectorAll('.menu-btn').forEach(btn => {
+                if (btn.id !== 'logoutBtn') {
+                    btn.addEventListener('click', function() {
+                        const menu = this.getAttribute('data-menu');
+                        selectMenu(menu);
+                        if (window.innerWidth <= 992) {
+                            toggleSidebar();
+                        }
+                    });
+                }
+            });
+            
+            // Logout button
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+            
+            // Mobile menu toggle
+            document.getElementById('mobileMenuToggle').addEventListener('click', toggleSidebar);
+            document.getElementById('mobileOverlay').addEventListener('click', toggleSidebar);
+            
+            // Full history button
+            document.getElementById('fullHistoryMenuBtn').addEventListener('click', function() {
+                openFullHistory();
+                if (window.innerWidth <= 992) {
+                    toggleSidebar();
+                }
+            });
+            
+            // Print order button
+            document.getElementById('printOrderBtn').addEventListener('click', printOrder);
+            
+            // Date filter button
+            document.getElementById('dateFilterBtn').addEventListener('click', function() {
+                document.getElementById('datePickerModal').classList.toggle('active');
+            });
+            
+            document.getElementById('closeDatePicker').addEventListener('click', function() {
+                document.getElementById('datePickerModal').classList.remove('active');
+            });
+            
+            document.getElementById('goToDateBtn').addEventListener('click', function() {
+                const customDate = document.getElementById('customDateInput').value;
+                if (customDate) {
+                    filterByDate(customDate);
+                }
+                document.getElementById('datePickerModal').classList.remove('active');
+            });
+            
+            // Price and order buttons
+            document.getElementById('savePriceBtn').addEventListener('click', saveSupplyPrice);
+            document.getElementById('newOrderBtn').addEventListener('click', function() {
+                if (currentMenu === "pos") {
+                    saveCurrentOrder();
+                } else {
+                    saveSupplyPrice();
+                }
+            });
+            
+            document.getElementById('clearOrderBtn').addEventListener('click', function() {
+                if (currentMenu === "pos") {
+                    if (confirm('Jeni i sigurt që doni të fshini porosinë aktuale?')) {
+                        createNewOrder();
+                    }
+                } else {
+                    document.getElementById('priceInput').value = '';
+                }
+            });
+            
+            // Complete order button
+            document.getElementById('completeOrderBtn').addEventListener('click', completeOrder);
+            
+            // Start/End day button - vetëm në POS Sistem
+            document.getElementById('startDayBtn').addEventListener('click', function() {
+                if (this.id === 'startDayBtn') {
+                    startDay();
+                } else {
+                    endDay();
+                }
+            });
+            
+            // History filters
+            document.getElementById('filterToday').addEventListener('click', function() {
+                setHistoryFilter('today');
+            });
+            
+            document.getElementById('filterWeek').addEventListener('click', function() {
+                setHistoryFilter('week');
+            });
+            
+            document.getElementById('filterMonth').addEventListener('click', function() {
+                setHistoryFilter('month');
+            });
+            
+            document.getElementById('filterAll').addEventListener('click', function() {
+                setHistoryFilter('all');
+            });
+            
+            // Full history modal
+            document.getElementById('closeFullHistoryBtn').addEventListener('click', function() {
+                document.getElementById('fullHistoryModal').classList.remove('active');
+            });
+            
+            // Full history tabs
+            document.querySelectorAll('.history-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabName = this.getAttribute('data-tab');
+                    switchFullHistoryTab(tabName);
+                });
+            });
+            
+            // Filters
+            document.getElementById('applyDateFilter').addEventListener('click', applyFullHistoryFilters);
+            document.getElementById('historySearch').addEventListener('input', applyFullHistoryFilters);
+            document.getElementById('exportHistoryBtn').addEventListener('click', exportHistoryData);
+            
+            // Enter key for price input
+            document.getElementById('priceInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    saveSupplyPrice();
+                }
+            });
+            
+            // Edit modal buttons
+            document.getElementById('closeEditModal').addEventListener('click', function() {
+                document.getElementById('editItemModal').classList.remove('active');
+            });
+            
+            document.getElementById('saveEditBtn').addEventListener('click', saveEditedItem);
+            document.getElementById('cancelEditBtn').addEventListener('click', function() {
+                document.getElementById('editItemModal').classList.remove('active');
+            });
+            
+            // Delete modal buttons
+            document.getElementById('closeDeleteModal').addEventListener('click', function() {
+                document.getElementById('deleteModal').classList.remove('active');
+            });
+            
+            document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDelete);
+            document.getElementById('cancelDeleteBtn').addEventListener('click', function() {
+                document.getElementById('deleteModal').classList.remove('active');
+            });
+            
+            // Edit history modal
+            document.getElementById('closeEditHistoryModal').addEventListener('click', function() {
+                document.getElementById('editHistoryModal').classList.remove('active');
+            });
+            
+            document.getElementById('saveHistoryEditBtn').addEventListener('click', saveEditedHistory);
+            document.getElementById('cancelHistoryEditBtn').addEventListener('click', function() {
+                document.getElementById('editHistoryModal').classList.remove('active');
+            });
+            
+            // Click outside date picker to close
+            document.addEventListener('click', function(event) {
+                const datePicker = document.getElementById('datePickerModal');
+                const datePickerBtn = document.getElementById('dateFilterBtn');
+                
+                if (!datePicker.contains(event.target) && !datePickerBtn.contains(event.target)) {
+                    datePicker.classList.remove('active');
+                }
+            });
+        }
+
+        function filterByDate(date) {
+            const selectedDate = new Date(date).getTime();
+            const nextDay = selectedDate + 86400000;
+            
+            let historyData = [];
+            
+            if (currentMenu === "pos") {
+                historyData = database.salesHistory;
+            } else {
+                historyData = database.supplyHistory.filter(entry => entry.category === currentMenu);
+            }
+            
+            const filteredHistory = historyData.filter(entry => {
+                const entryDate = new Date(entry.id).getTime();
+                return entryDate >= selectedDate && entryDate < nextDay;
+            });
+            
+            displayFilteredHistory(filteredHistory);
+            document.getElementById('orderDate').textContent = getFormattedDate(new Date(date));
+            showNotification(`Historia e filtruar për datën: ${getFormattedDate(new Date(date))}`, 'info');
+        }
+
+        function displayFilteredHistory(history) {
+            const historyList = document.getElementById('historyList');
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<div class="empty-state">Asnjë regjistrim për këtë datë.</div>';
+                return;
+            }
+            
+            historyList.innerHTML = '';
+            
+            history.forEach(entry => {
+                const historyItem = createHistoryItem(entry);
+                historyList.appendChild(historyItem);
+            });
+        }
+
+        function printOrder() {
+            const order = database.currentOrder;
+            
+            if (order.items.length === 0) {
+                showNotification('Nuk ka asnjë produkt në porosi për të printuar!', 'error');
+                return;
+            }
+            
+            document.getElementById('invoiceDate').textContent = order.date;
+            document.getElementById('invoiceId').textContent = order.id;
+            
+            const invoiceItems = document.getElementById('invoiceItems');
+            invoiceItems.innerHTML = '';
+            
+            order.items.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'invoice-item';
+                itemElement.style.cssText = 'display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #ddd; font-size: 18px;';
+                itemElement.innerHTML = `
+                    <div>${item.name} x ${item.quantity}</div>
+                    <div>${item.total.toFixed(2)} €</div>
+                `;
+                invoiceItems.appendChild(itemElement);
+            });
+            
+            document.getElementById('invoiceTotal').textContent = order.total.toFixed(2) + ' €';
+            
+            const invoice = document.getElementById('invoice');
+            invoice.style.display = 'block';
+            
+            window.print();
+            
+            setTimeout(() => {
+                invoice.style.display = 'none';
+            }, 100);
+            
+            showNotification('Porosia u printua me sukses!', 'success');
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobileOverlay');
+            
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+            
+            document.body.style.overflow = sidebar.classList.contains('active') ? 'hidden' : '';
+        }
+
+        function selectMenu(menu) {
+            currentMenu = menu;
+            
+            document.querySelectorAll('.menu-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-menu') === menu) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            const selectedMenu = menus.find(m => m.id === menu);
+            document.getElementById('pageTitle').innerHTML = `<i class="${selectedMenu.icon}"></i> ${selectedMenu.name}`;
+            
+            const newOrderBtn = document.getElementById('newOrderBtn');
+            const startDayBtn = document.getElementById('startDayBtn');
+            
+            if (menu === "pos") {
+                newOrderBtn.innerHTML = '<i class="fas fa-plus"></i> Shto Porosi';
+                newOrderBtn.querySelector('i').className = 'fas fa-plus';
+                startDayBtn.style.display = 'flex';
+            } else {
+                newOrderBtn.innerHTML = '<i class="fas fa-save"></i> Ruaj Çmimin';
+                newOrderBtn.querySelector('i').className = 'fas fa-save';
+                startDayBtn.style.display = 'none';
+            }
+            
+            const priceSection = document.getElementById('priceSection');
+            const productsContainer = document.getElementById('productsContainer');
+            const categoryTabs = document.getElementById('categoryTabs');
+            
+            if (menu === "pos") {
+                priceSection.classList.remove('active');
+                productsContainer.style.display = 'grid';
+                categoryTabs.style.display = 'flex';
+                document.getElementById('clearOrderBtn').innerHTML = '<i class="fas fa-trash"></i> Fshi Porosi';
+                document.getElementById('printOrderBtn').style.display = 'flex';
+                document.getElementById('dateFilterBtn').style.display = 'flex';
+            } else {
+                priceSection.classList.add('active');
+                productsContainer.style.display = 'none';
+                categoryTabs.style.display = 'none';
+                document.getElementById('selectedMenuName').textContent = selectedMenu.name.replace('Furnizim ', '');
+                document.getElementById('currentPriceCategory').textContent = selectedMenu.name.replace('Furnizim ', '');
+                updatePriceDisplay();
+                document.getElementById('priceInput').focus();
+                document.getElementById('clearOrderBtn').innerHTML = '<i class="fas fa-eraser"></i> Pastro';
+                document.getElementById('printOrderBtn').style.display = 'none';
+                document.getElementById('dateFilterBtn').style.display = 'none';
+            }
+            
+            // Përditëso statusin e butonit të fillimit të ditës
+            checkDayStatus();
+            
+            loadHistory();
+        }
+
+        function loadCategoryTabs() {
+            const container = document.getElementById('categoryTabs');
+            container.innerHTML = '';
+            
+            const allTab = document.createElement('button');
+            allTab.className = 'category-tab active';
+            allTab.textContent = '📦 Të Gjitha';
+            allTab.addEventListener('click', () => {
+                currentCategory = 'all';
+                document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                allTab.classList.add('active');
+                loadProducts();
+            });
+            container.appendChild(allTab);
+            
+            Object.entries(categoryNames).forEach(([key, name]) => {
+                const tab = document.createElement('button');
+                tab.className = 'category-tab';
+                tab.textContent = name;
+                tab.addEventListener('click', () => {
+                    currentCategory = key;
+                    document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    loadProducts();
+                });
+                container.appendChild(tab);
+            });
+        }
+
+        function loadProducts() {
+            const container = document.getElementById('productsContainer');
+            container.innerHTML = '';
+            
+            let productsToShow = [];
+            
+            if (currentCategory === 'all') {
+                Object.values(products).forEach(category => {
+                    productsToShow = productsToShow.concat(category);
+                });
+            } else {
+                productsToShow = products[currentCategory] || [];
+            }
+            
+            if (productsToShow.length === 0) {
+                container.innerHTML = '<div class="empty-state">Nuk ka produkte për këtë kategori.</div>';
+                return;
+            }
+            
+            productsToShow.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card fade-in';
+                card.innerHTML = `
+                    <button class="add-to-cart-image-btn" data-id="${product.id}">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                    <img src="${product.image}" alt="${product.name}" class="product-image">
+                    <div class="product-info">
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-description">${product.description}</div>
+                        <div class="product-footer">
+                            <div class="product-price">${product.price.toFixed(2)} €</div>
+                            <button class="add-to-cart-btn" data-id="${product.id}">
+                                <i class="fas fa-plus"></i> Shto
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                // Shto event listener për butonin e imazhit
+                card.querySelector('.add-to-cart-image-btn').addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    addProductToOrder(product);
+                });
+                
+                // Shto event listener për butonin e poshtëm
+                card.querySelector('.add-to-cart-btn').addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    addProductToOrder(product);
+                });
+                
+                container.appendChild(card);
+            });
+        }
+
+        function addProductToOrder(product) {
+            if (!database.dayStarted && currentMenu === "pos") {
+                showNotification('Ju lutem filloni ditën fillimisht duke klikuar butonin "Fillo Ditën"!', 'error');
+                return;
+            }
+            
+            const order = database.currentOrder;
+            const existingItem = order.items.find(item => item.id === product.id);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+                existingItem.total = existingItem.quantity * existingItem.price;
+            } else {
+                order.items.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    quantity: 1,
+                    total: product.price,
+                    image: product.image
+                });
+            }
+            
+            updateOrderTotal();
+            updateOrderDisplay();
+            localStorage.setItem('adon_current_order', JSON.stringify(order));
+            
+            showNotification(`${product.name} u shtua në porosi!`, 'success');
+        }
+
+        function updateOrderTotal() {
+            const order = database.currentOrder;
+            order.total = order.items.reduce((sum, item) => sum + item.total, 0);
+        }
+
+        function updateOrderDisplay() {
+            const orderItemsContainer = document.getElementById('orderItems');
+            const orderTotalElement = document.getElementById('orderTotal');
+            const completeOrderBtn = document.getElementById('completeOrderBtn');
+            const order = database.currentOrder;
+            
+            if (order.items.length === 0) {
+                orderItemsContainer.innerHTML = '<div class="empty-state">Asnjë produkt në porosi. Klikoni një produkt për të filluar.</div>';
+                orderTotalElement.textContent = '0.00 €';
+                completeOrderBtn.style.display = 'none';
+                return;
+            }
+            
+            orderItemsContainer.innerHTML = '';
+            
+            order.items.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'order-item fade-in';
+                itemElement.innerHTML = `
+                    <div class="item-name">
+                        <img src="${item.image || 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80'}" 
+                             alt="${item.name}" class="item-image-small">
+                        <span>${item.name}</span>
+                    </div>
+                    <div class="item-quantity">
+                        <button class="quantity-btn decrease-btn" data-id="${item.id}">-</button>
+                        <span class="quantity-value">${item.quantity}</span>
+                        <button class="quantity-btn increase-btn" data-id="${item.id}">+</button>
+                    </div>
+                    <div class="item-price">${item.total.toFixed(2)} €</div>
+                    <div class="item-actions">
+                        <button class="item-action-btn edit-item-btn" data-id="${item.id}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="item-action-btn delete-item-btn" data-id="${item.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                orderItemsContainer.appendChild(itemElement);
+            });
+            
+            document.querySelectorAll('.decrease-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    updateProductQuantity(productId, -1);
+                });
+            });
+            
+            document.querySelectorAll('.increase-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    updateProductQuantity(productId, 1);
+                });
+            });
+            
+            document.querySelectorAll('.edit-item-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    editOrderItem(productId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-item-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    deleteOrderItem(productId);
+                });
+            });
+            
+            orderTotalElement.textContent = `${order.total.toFixed(2)} €`;
+            completeOrderBtn.style.display = 'flex';
+        }
+
+        function completeOrder() {
+            if (!database.dayStarted) {
+                showNotification('Ju lutem filloni ditën fillimisht!', 'error');
+                return;
+            }
+            
+            const order = database.currentOrder;
+            
+            if (order.items.length === 0) {
+                showNotification('Nuk ka asnjë produkt në porosi për të përfunduar!', 'error');
+                return;
+            }
+            
+            if (confirm(`Përfundo porosinë me total ${order.total.toFixed(2)} €?`)) {
+                saveCurrentOrder();
+                createNewOrder();
+            }
+        }
+
+        function editOrderItem(productId) {
+            const order = database.currentOrder;
+            const item = order.items.find(item => item.id === productId);
+            
+            if (item) {
+                currentEditItem = item;
+                document.getElementById('editItemName').value = item.name;
+                document.getElementById('editItemPrice').value = item.price;
+                document.getElementById('editItemQuantity').value = item.quantity;
+                document.getElementById('editItemModal').classList.add('active');
+            }
+        }
+
+        function saveEditedItem() {
+            if (!currentEditItem) return;
+            
+            const newPrice = parseFloat(document.getElementById('editItemPrice').value);
+            const newQuantity = parseInt(document.getElementById('editItemQuantity').value);
+            
+            if (isNaN(newPrice) || newPrice < 0 || isNaN(newQuantity) || newQuantity < 1) {
+                showNotification('Ju lutem vendosni vlera të vlefshme!', 'error');
+                return;
+            }
+            
+            currentEditItem.price = newPrice;
+            currentEditItem.quantity = newQuantity;
+            currentEditItem.total = newPrice * newQuantity;
+            
+            updateOrderTotal();
+            updateOrderDisplay();
+            localStorage.setItem('adon_current_order', JSON.stringify(database.currentOrder));
+            
+            document.getElementById('editItemModal').classList.remove('active');
+            showNotification('Artikulli u përditësua me sukses!', 'success');
+            currentEditItem = null;
+        }
+
+        function deleteOrderItem(productId) {
+            const order = database.currentOrder;
+            const itemIndex = order.items.findIndex(item => item.id === productId);
+            
+            if (itemIndex !== -1) {
+                const itemName = order.items[itemIndex].name;
+                currentDeleteTarget = { type: 'orderItem', id: productId, name: itemName };
+                document.getElementById('deleteMessage').textContent = `Jeni i sigurt që doni të fshini "${itemName}" nga porosia?`;
+                document.getElementById('deleteModal').classList.add('active');
+            }
+        }
+
+        function confirmDelete() {
+            if (!currentDeleteTarget) return;
+            
+            if (currentDeleteTarget.type === 'orderItem') {
+                const order = database.currentOrder;
+                const itemIndex = order.items.findIndex(item => item.id === currentDeleteTarget.id);
+                
+                if (itemIndex !== -1) {
+                    order.items.splice(itemIndex, 1);
+                    updateOrderTotal();
+                    updateOrderDisplay();
+                    localStorage.setItem('adon_current_order', JSON.stringify(order));
+                    showNotification(`${currentDeleteTarget.name} u fshi nga porosia!`, 'success');
+                }
+            } else if (currentDeleteTarget.type === 'history') {
+                if (currentDeleteTarget.item.type === 'sale') {
+                    const index = database.salesHistory.findIndex(item => item.id === currentDeleteTarget.item.id);
+                    if (index !== -1) {
+                        database.salesHistory.splice(index, 1);
+                        localStorage.setItem('adon_sales_history', JSON.stringify(database.salesHistory));
+                        showNotification('Porosia u fshi me sukses!', 'success');
+                    }
+                } else {
+                    const index = database.supplyHistory.findIndex(item => item.id === currentDeleteTarget.item.id);
+                    if (index !== -1) {
+                        database.supplyHistory.splice(index, 1);
+                        localStorage.setItem('adon_supply_history', JSON.stringify(database.supplyHistory));
+                        showNotification('Furnizimi u fshi me sukses!', 'success');
+                    }
+                }
+                
+                loadHistory();
+                loadFullHistoryStats();
+                applyFullHistoryFilters();
+            }
+            
+            document.getElementById('deleteModal').classList.remove('active');
+            currentDeleteTarget = null;
+        }
+
+        function updateProductQuantity(productId, change) {
+            const order = database.currentOrder;
+            const itemIndex = order.items.findIndex(item => item.id === productId);
+            
+            if (itemIndex !== -1) {
+                const item = order.items[itemIndex];
+                item.quantity += change;
+                
+                if (item.quantity <= 0) {
+                    const productName = item.name;
+                    order.items.splice(itemIndex, 1);
+                    showNotification(`${productName} u hoq nga porosia.`, 'info');
+                } else {
+                    item.total = item.quantity * item.price;
+                }
+                
+                updateOrderTotal();
+                updateOrderDisplay();
+                localStorage.setItem('adon_current_order', JSON.stringify(order));
+            }
+        }
+
+        function saveCurrentOrder() {
+            const order = database.currentOrder;
+            
+            if (order.items.length > 0) {
+                const orderCopy = {
+                    id: Date.now(),
+                    date: getFormattedDate(new Date()),
+                    items: [...order.items],
+                    total: order.total,
+                    type: 'sale'
+                };
+                
+                database.salesHistory.unshift(orderCopy);
+                localStorage.setItem('adon_sales_history', JSON.stringify(database.salesHistory));
+                
+                showNotification(`Porosia u ruajt me sukses! Totali: ${order.total.toFixed(2)} €`, 'success');
+                
+                // Rifresko informacionin e ditës së sotme
+                updateTodaySalesInfo();
+                
+                loadHistory();
+            } else {
+                showNotification('Nuk ka asnjë produkt në porosi për të ruajtur', 'error');
+            }
+        }
+
+        function createNewOrder() {
+            database.currentOrder = {
+                id: Date.now(),
+                date: getFormattedDate(new Date()),
+                items: [],
+                total: 0
+            };
+            
+            updateOrderDisplay();
+            document.getElementById('orderDate').textContent = getFormattedDate(new Date());
+            localStorage.removeItem('adon_current_order');
+        }
+
+        function updatePriceDisplay() {
+            const currentPrice = database.supplyPrices[currentMenu] || 0;
+            document.getElementById('currentPriceValue').textContent = currentPrice.toFixed(2);
+            document.getElementById('priceInput').value = currentPrice > 0 ? currentPrice.toFixed(2) : '';
+        }
+
+        function saveSupplyPrice() {
+            if (currentMenu === "pos") return;
+            
+            const priceInput = document.getElementById('priceInput');
+            const price = parseFloat(priceInput.value);
+            
+            if (isNaN(price) || price < 0) {
+                showNotification('Ju lutem vendosni një çmim të vlefshëm!', 'error');
+                return;
+            }
+            
+            database.supplyPrices[currentMenu] = price;
+            
+            const selectedMenu = menus.find(m => m.id === currentMenu);
+            const historyEntry = {
+                id: Date.now(),
+                date: getFormattedDate(new Date()),
+                type: 'supply',
+                category: currentMenu,
+                categoryName: selectedMenu.name.replace('Furnizim ', ''),
+                price: price,
+                note: `Çmimi i furnizimit për ${selectedMenu.name.replace('Furnizim ', '')}`
+            };
+            
+            database.supplyHistory.unshift(historyEntry);
+            
+            localStorage.setItem('adon_supply_prices', JSON.stringify(database.supplyPrices));
+            localStorage.setItem('adon_supply_history', JSON.stringify(database.supplyHistory));
+            
+            updatePriceDisplay();
+            loadHistory();
+            
+            showNotification(`Çmimi u ruajt me sukses: ${price.toFixed(2)} €`, 'success');
+            priceInput.value = '';
+            priceInput.focus();
+        }
+
+        function loadHistory() {
+            const historyList = document.getElementById('historyList');
+            let historyData = [];
+            
+            if (currentMenu === "pos") {
+                historyData = database.salesHistory;
+            } else {
+                historyData = database.supplyHistory.filter(entry => entry.category === currentMenu);
+            }
+            
+            let filteredHistory = filterHistoryData(historyData);
+            
+            if (filteredHistory.length === 0) {
+                historyList.innerHTML = '<div class="empty-state">Asnjë regjistrim në histori.</div>';
+                return;
+            }
+            
+            historyList.innerHTML = '';
+            const recentHistory = filteredHistory.slice(0, 8);
+            
+            recentHistory.forEach(entry => {
+                const historyItem = createHistoryItem(entry);
+                historyList.appendChild(historyItem);
+            });
+        }
+
+        function createHistoryItem(entry) {
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item fade-in';
+            historyItem.setAttribute('data-id', entry.id);
+            historyItem.innerHTML = `
+                <div class="history-item-content">
+                    <div class="history-date">${entry.date}</div>
+                    ${entry.categoryName ? `<div class="history-category">${entry.categoryName}</div>` : ''}
+                    <div class="history-total">${entry.price ? entry.price.toFixed(2) + ' €' : entry.total.toFixed(2) + ' €'}</div>
+                </div>
+                <div class="history-item-actions">
+                    <button class="history-action-btn history-edit-btn" data-id="${entry.id}" data-type="${entry.type}">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="history-action-btn history-delete-btn" data-id="${entry.id}" data-type="${entry.type}">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            
+            historyItem.querySelector('.history-edit-btn').addEventListener('click', function(e) {
+                e.stopPropagation();
+                const id = parseInt(this.getAttribute('data-id'));
+                const type = this.getAttribute('data-type');
+                const item = (type === 'sale' ? database.salesHistory : database.supplyHistory)
+                    .find(item => item.id === id);
+                if (item) {
+                    editHistoryItem(item);
+                }
+            });
+            
+            historyItem.querySelector('.history-delete-btn').addEventListener('click', function(e) {
+                e.stopPropagation();
+                const id = parseInt(this.getAttribute('data-id'));
+                const type = this.getAttribute('data-type');
+                const item = (type === 'sale' ? database.salesHistory : database.supplyHistory)
+                    .find(item => item.id === id);
+                if (item) {
+                    currentDeleteTarget = { type: 'history', item: item };
+                    document.getElementById('deleteMessage').textContent = `Jeni i sigurt që doni të fshini këtë regjistrim?`;
+                    document.getElementById('deleteModal').classList.add('active');
+                }
+            });
+            
+            return historyItem;
+        }
+
+        function editHistoryItem(item) {
+            selectedHistoryItem = item;
+            const date = new Date(item.id);
+            const formattedDate = date.toISOString().slice(0, 16);
+            
+            document.getElementById('editHistoryDate').value = formattedDate;
+            document.getElementById('editHistoryValue').value = item.price || item.total;
+            document.getElementById('editHistoryNote').value = item.note || '';
+            
+            document.getElementById('editHistoryModal').classList.add('active');
+        }
+
+        function saveEditedHistory() {
+            if (!selectedHistoryItem) return;
+            
+            const newDate = new Date(document.getElementById('editHistoryDate').value);
+            const newValue = parseFloat(document.getElementById('editHistoryValue').value);
+            const newNote = document.getElementById('editHistoryNote').value;
+            
+            if (isNaN(newDate) || isNaN(newValue) || newValue < 0) {
+                showNotification('Ju lutem vendosni vlera të vlefshme!', 'error');
+                return;
+            }
+            
+            selectedHistoryItem.id = newDate.getTime();
+            selectedHistoryItem.date = getFormattedDate(newDate);
+            
+            if (selectedHistoryItem.type === 'sale') {
+                selectedHistoryItem.total = newValue;
+            } else {
+                selectedHistoryItem.price = newValue;
+            }
+            
+            selectedHistoryItem.note = newNote;
+            
+            if (selectedHistoryItem.type === 'sale') {
+                localStorage.setItem('adon_sales_history', JSON.stringify(database.salesHistory));
+            } else {
+                localStorage.setItem('adon_supply_history', JSON.stringify(database.supplyHistory));
+            }
+            
+            loadHistory();
+            loadFullHistoryStats();
+            applyFullHistoryFilters();
+            
+            document.getElementById('editHistoryModal').classList.remove('active');
+            showNotification('Regjistrimi u përditësua me sukses!', 'success');
+            selectedHistoryItem = null;
+        }
+
+        function filterHistoryData(historyData) {
+            const now = new Date();
+            
+            switch (currentHistoryFilter) {
+                case 'today':
+                    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+                    return historyData.filter(entry => {
+                        const entryDate = new Date(entry.id).getTime();
+                        return entryDate >= today;
+                    });
+                    
+                case 'week':
+                    const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                    return historyData.filter(entry => {
+                        const entryDate = new Date(entry.id);
+                        return entryDate >= weekAgo;
+                    });
+                    
+                case 'month':
+                    const monthAgo = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
+                    return historyData.filter(entry => {
+                        const entryDate = new Date(entry.id);
+                        return entryDate >= monthAgo;
+                    });
+                    
+                case 'all':
+                default:
+                    return historyData;
+            }
+        }
+
+        function setHistoryFilter(filterType) {
+            currentHistoryFilter = filterType;
+            
+            document.querySelectorAll('.history-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(`filter${filterType.charAt(0).toUpperCase() + filterType.slice(1)}`).classList.add('active');
+            
+            loadHistory();
+        }
+
+        function openFullHistory() {
+            const fullHistoryModal = document.getElementById('fullHistoryModal');
+            fullHistoryModal.classList.add('active');
+            
+            loadFullHistoryStats();
+            applyFullHistoryFilters();
+        }
+
+        function switchFullHistoryTab(tabName) {
+            currentFullHistoryTab = tabName;
+            
+            document.querySelectorAll('.history-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.getAttribute('data-tab') === tabName) {
+                    tab.classList.add('active');
+                }
+            });
+            
+            applyFullHistoryFilters();
+        }
+
+        function loadFullHistoryStats() {
+            const statsContainer = document.getElementById('historyStats');
+            
+            const totalSales = database.salesHistory.length;
+            const totalSupplies = database.supplyHistory.length;
+            const totalSalesAmount = database.salesHistory.reduce((sum, sale) => sum + sale.total, 0);
+            const totalSuppliesAmount = database.supplyHistory.reduce((sum, supply) => sum + supply.price, 0);
+            
+            // Llogarit shitjet e ditës së sotme
+            const today = new Date();
+            const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+            const tomorrowStart = todayStart + 86400000;
+            
+            const todaySales = database.salesHistory.filter(sale => {
+                const saleDate = new Date(sale.id).getTime();
+                return saleDate >= todayStart && saleDate < tomorrowStart;
+            });
+            const todaySalesAmount = todaySales.reduce((sum, sale) => sum + sale.total, 0);
+            
+            statsContainer.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-title">Total Shitje</div>
+                    <div class="stat-value">${totalSales}</div>
+                    <div class="stat-subvalue">${totalSalesAmount.toFixed(2)} €</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Total Furnizime</div>
+                    <div class="stat-value">${totalSupplies}</div>
+                    <div class="stat-subvalue">${totalSuppliesAmount.toFixed(2)} €</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Vlera Totale</div>
+                    <div class="stat-value">${(totalSalesAmount + totalSuppliesAmount).toFixed(2)} €</div>
+                    <div class="stat-subvalue">${totalSales + totalSupplies} regjistrime</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Shitjet Sot</div>
+                    <div class="stat-value">${todaySales.length}</div>
+                    <div class="stat-subvalue">${todaySalesAmount.toFixed(2)} €</div>
+                </div>
+            `;
+        }
+
+        function applyFullHistoryFilters() {
+            const fullHistoryContent = document.getElementById('fullHistoryContent');
+            const searchTerm = document.getElementById('historySearch').value.toLowerCase();
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            let allHistory = [
+                ...database.salesHistory.map(item => ({...item, displayType: 'Shitje'})),
+                ...database.supplyHistory.map(item => ({...item, displayType: 'Furnizim'}))
+            ];
+            
+            // Filter by tab
+            switch(currentFullHistoryTab) {
+                case 'sales':
+                    allHistory = allHistory.filter(item => item.type === 'sale');
+                    break;
+                case 'supplies':
+                    allHistory = allHistory.filter(item => item.type === 'supply');
+                    break;
+                case 'today':
+                    const today = new Date();
+                    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+                    const tomorrowStart = todayStart + 86400000;
+                    
+                    allHistory = allHistory.filter(item => {
+                        const itemDate = new Date(item.id).getTime();
+                        return itemDate >= todayStart && itemDate < tomorrowStart;
+                    });
+                    break;
+            }
+            
+            // Filter by search term
+            if (searchTerm) {
+                allHistory = allHistory.filter(item => 
+                    item.date.toLowerCase().includes(searchTerm) ||
+                    (item.categoryName && item.categoryName.toLowerCase().includes(searchTerm)) ||
+                    (item.note && item.note.toLowerCase().includes(searchTerm)) ||
+                    (item.type === 'sale' && 'shitje'.includes(searchTerm)) ||
+                    (item.type === 'supply' && 'furnizim'.includes(searchTerm))
+                );
+            }
+            
+            // Filter by date
+            if (startDate && endDate) {
+                const start = new Date(startDate).getTime();
+                const end = new Date(endDate).getTime() + 86400000;
+            
+                allHistory = allHistory.filter(item => {
+                    const itemDate = new Date(item.id).getTime();
+                    return itemDate >= start && itemDate <= end;
+                });
+            }
+            
+            // Sort by date (newest first)
+            allHistory.sort((a, b) => b.id - a.id);
+            
+            filteredFullHistory = allHistory;
+            
+            if (allHistory.length === 0) {
+                fullHistoryContent.innerHTML = '<div class="empty-state" style="padding: 50px;">Asnjë regjistrim në histori sipas filtrave të zgjedhur.</div>';
+            } else {
+                let tableHtml = `
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Lloji</th>
+                                <th>Kategoria</th>
+                                <th>Shënim</th>
+                                <th>Vlera</th>
+                                <th>Veprimet</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                allHistory.forEach(entry => {
+                    tableHtml += `
+                        <tr>
+                            <td>${entry.date}</td>
+                            <td><span class="history-type ${entry.type === 'sale' ? 'sale-type' : 'supply-type'}">${entry.displayType}</span></td>
+                            <td>${entry.categoryName || '-'}</td>
+                            <td>${entry.note || (entry.type === 'sale' ? 'Porosi e klientit' : 'Furnizim')}</td>
+                            <td><strong>${entry.price ? entry.price.toFixed(2) + ' €' : entry.total.toFixed(2) + ' €'}</strong></td>
+                            <td class="action-btns">
+                                <button class="table-action-btn table-edit-btn" data-id="${entry.id}" data-type="${entry.type}">
+                                    <i class="fas fa-edit"></i> Ndrysho
+                                </button>
+                                <button class="table-action-btn table-delete-btn" data-id="${entry.id}" data-type="${entry.type}">
+                                    <i class="fas fa-trash"></i> Fshi
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                tableHtml += `
+                        </tbody>
+                    </table>
+                    <div style="margin-top: 20px; padding: 20px; background: var(--light); border-radius: var(--border-radius); border: 1px solid var(--light-gray); text-align: center;">
+                        <strong style="color: var(--text-light);">Total regjistrime:</strong> 
+                        <span style="color: var(--accent); font-weight: 700; margin: 0 10px;">${allHistory.length}</span> 
+                        | 
+                        <strong style="color: var(--text-light); margin-left: 20px;">Total vlerë:</strong> 
+                        <span style="color: var(--success); font-weight: 700; margin: 0 10px;">${allHistory.reduce((sum, item) => sum + (item.price || item.total || 0), 0).toFixed(2)} €</span>
+                    </div>
+                `;
+                
+                fullHistoryContent.innerHTML = tableHtml;
+                
+                // Add event listeners to table buttons
+                fullHistoryContent.querySelectorAll('.table-edit-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = parseInt(this.getAttribute('data-id'));
+                        const type = this.getAttribute('data-type');
+                        const entry = allHistory.find(item => item.id === id && item.type === type);
+                        if (entry) {
+                            editHistoryItem(entry);
+                        }
+                    });
+                });
+                
+                fullHistoryContent.querySelectorAll('.table-delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = parseInt(this.getAttribute('data-id'));
+                        const type = this.getAttribute('data-type');
+                        const entry = allHistory.find(item => item.id === id && item.type === type);
+                        if (entry) {
+                            currentDeleteTarget = { type: 'history', item: entry };
+                            document.getElementById('deleteMessage').textContent = `Jeni i sigurt që doni të fshini këtë regjistrim?`;
+                            document.getElementById('deleteModal').classList.add('active');
+                        }
+                    });
+                });
+            }
+        }
+
+        function exportHistoryData() {
+            if (filteredFullHistory.length === 0) {
+                showNotification('Nuk ka të dhëna për të eksportuar!', 'error');
+                return;
+            }
+            
+            let csvContent = "Data,Lloji,Kategoria,Shënim,Vlera(€)\n";
+            
+            filteredFullHistory.forEach(entry => {
+                const row = [
+                    `"${entry.date}"`,
+                    `"${entry.displayType}"`,
+                    `"${entry.categoryName || ''}"`,
+                    `"${entry.note || (entry.type === 'sale' ? 'Porosi e klientit' : 'Furnizim')}"`,
+                    entry.price ? entry.price.toFixed(2) : entry.total.toFixed(2)
+                ];
+                csvContent += row.join(',') + "\n";
+            });
+            
+            const total = filteredFullHistory.reduce((sum, item) => sum + (item.price || item.total || 0), 0);
+            csvContent += `\nTotal,${filteredFullHistory.length} regjistrime,,,${total.toFixed(2)}`;
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", `adon_burger_historia_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification(`Të dhënat u eksportuan me sukses! ${filteredFullHistory.length} regjistrime.`, 'success');
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 18px 28px;
+                border-radius: var(--border-radius);
+                color: white;
+                font-weight: 600;
+                z-index: 10000;
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                box-shadow: var(--shadow);
+                animation: slideInRight 0.4s ease;
+                max-width: 400px;
+                background: ${type === 'success' ? 'var(--gradient-success)' : 
+                            type === 'error' ? 'linear-gradient(135deg, #ff4757 0%, #ff6b81 100%)' : 
+                            'var(--gradient-primary)'};
+                border: 1px solid var(--light-gray);
+            `;
+            
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}" style="font-size: 22px;"></i>
+                <span style="font-size: 15px;">${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.4s ease';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 400);
+            }, 3000);
+            
+            if (!document.querySelector('#notification-styles')) {
+                const style = document.createElement('style');
+                style.id = 'notification-styles';
+                style.textContent = `
+                    @keyframes slideInRight {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateY(0); opacity: 1; }
+                    }
+                    @keyframes slideOutRight {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        function setupTouchEvents() {
+            let startX, startY;
+            const historyList = document.getElementById('historyList');
+            const sidebar = document.getElementById('sidebar');
+            
+            historyList.addEventListener('touchstart', function(e) {
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+            }, {passive: true});
+            
+            historyList.addEventListener('touchend', function(e) {
+                if (!startX || !startY) return;
+                
+                const endX = e.changedTouches[0].clientX;
+                const endY = e.changedTouches[0].clientY;
+                
+                const diffX = startX - endX;
+                const diffY = startY - endY;
+                
+                if (Math.abs(diffX) > Math.abs(diffY)) {
+                    if (diffX > 50) {
+                        openFullHistory();
+                    }
+                }
+                
+                startX = null;
+                startY = null;
+            }, {passive: true});
+            
+            document.addEventListener('touchstart', function(e) {
+                if (window.innerWidth <= 992 && sidebar.classList.contains('active')) {
+                    startX = e.touches[0].clientX;
+                }
+            }, {passive: true});
+            
+            document.addEventListener('touchend', function(e) {
+                if (!startX || window.innerWidth > 992) return;
+                
+                const endX = e.changedTouches[0].clientX;
+                const diffX = startX - endX;
+                
+                if (diffX > 100) {
+                    toggleSidebar();
+                }
+                
+                startX = null;
+            }, {passive: true});
+        }
+
+        function setupResponsive() {
+            checkScreenSize();
+            window.addEventListener('resize', checkScreenSize);
+        }
+
+        function checkScreenSize() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const mobileHeader = document.getElementById('mobileHeader');
+            
+            if (window.innerWidth <= 992) {
+                sidebar.classList.add('hidden');
+                mainContent.classList.add('expanded');
+                mobileHeader.style.display = 'block';
+            } else {
+                sidebar.classList.remove('hidden');
+                mainContent.classList.remove('expanded');
+                mobileHeader.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
