@@ -1972,20 +1972,19 @@
             <div class="login-logo">Adon Burger</div>
             <div class="login-subtitle">Sistemi i Menaxhimit të Ushqimit</div>
             
-            <input type="text" class="login-input" id="usernameInput" placeholder="Username" value="admin">
-            <input type="password" class="login-input" id="passwordInput" placeholder="Password" value="admin">
-            
-            <button class="login-btn" id="loginBtn">
-                <i class="fas fa-sign-in-alt"></i>
-                Hyr në Sistem
-            </button>
-            
-            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--light-gray); color: var(--gray); font-size: 14px;">
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                    <i class="fas fa-info-circle" style="color: var(--accent);"></i>
-                    <span>Kredencialet default: admin / admin</span>
-                </div>
-            </div>
+<form id="loginForm" autocomplete="on">
+                <p id="loginHelp" style="color: var(--gray); font-size: 15px; line-height: 1.5; margin: -15px 0 25px;" hidden></p>
+                <input type="text" class="login-input" id="usernameInput" placeholder="Përdoruesi" aria-label="Përdoruesi" autocomplete="username" autocapitalize="none" maxlength="40">
+                <input type="password" class="login-input" id="passwordInput" placeholder="Fjalëkalimi" aria-label="Fjalëkalimi" autocomplete="current-password">
+                <input type="password" class="login-input" id="passwordRepeat" placeholder="Përsërite fjalëkalimin" aria-label="Përsërite fjalëkalimin" autocomplete="new-password" hidden>
+                <input type="text" class="login-input" id="recoveryInput" placeholder="Kodi i rikthimit" aria-label="Kodi i rikthimit" autocomplete="off" hidden>
+                <div id="recoveryCode" hidden style="padding: 20px; margin-bottom: 10px; border: 2px dashed var(--accent); border-radius: var(--border-radius); font-size: 26px; font-weight: 700; letter-spacing: 3px; color: var(--text-dark); user-select: all;"></div>
+                <button type="submit" class="login-btn" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span id="loginBtnText">Hyr në Sistem</span>
+                </button>
+                <button type="button" id="forgotBtn" hidden style="margin-top: 22px; padding: 10px; background: none; border: 0; color: var(--gray); font-size: 15px; text-decoration: underline; cursor: pointer;"></button>
+            </form>
         </div>
     </div>
 
@@ -2685,26 +2684,134 @@
                 document.getElementById('appContainer').style.display = 'none';
             }
             
-            document.getElementById('loginBtn').addEventListener('click', handleLogin);
-            document.getElementById('passwordInput').addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') handleLogin();
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('forgotBtn').addEventListener('click', function() {
+                setLoginMode(loginMode === 'recover' ? 'login' : 'recover');
             });
-            document.getElementById('usernameInput').addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') handleLogin();
-            });
+            setLoginMode(readAuth() ? 'login' : 'create');
         }
 
-        function handleLogin() {
-            const username = document.getElementById('usernameInput').value;
-            const password = document.getElementById('passwordInput').value;
-            
-            if (username === 'admin' && password === 'admin') {
-                login();
-                localStorage.setItem('adon_login', 'true');
-            } else {
-                showNotification('Username ose password i gabuar!', 'error');
-                document.getElementById('passwordInput').value = '';
-                document.getElementById('passwordInput').focus();
+        // ---- Hyrja ----
+        // Çdo pajisje krijon fjalëkalimin e vet herën e parë. Në shfletues ruhet
+        // vetëm një gjurmë e koduar (PBKDF2), kurrë vetë fjalëkalimi.
+        const AUTH_KEY = 'adon_auth';
+        let loginMode = 'login';
+        let pendingAuth = null;
+        let wrongTries = 0;
+        let lockedUntil = 0;
+
+        function readAuth() {
+            try {
+                const auth = JSON.parse(localStorage.getItem(AUTH_KEY));
+                return auth && auth.user && auth.pass && auth.recovery ? auth : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function makeHash(secret, saltHex) {
+            const salt = saltHex
+                ? new Uint8Array(saltHex.match(/../g).map(h => parseInt(h, 16)))
+                : crypto.getRandomValues(new Uint8Array(16));
+            const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveBits']);
+            const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 210000 }, key, 256);
+            const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+            return { salt: hex(salt), hash: hex(new Uint8Array(bits)) };
+        }
+
+        async function matches(secret, stored) {
+            return (await makeHash(secret, stored.salt)).hash === stored.hash;
+        }
+
+        function newRecoveryCode() {
+            const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+            const code = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => letters[b % letters.length]).join('');
+            return code.match(/.{4}/g).join('-');
+        }
+
+        function setLoginMode(mode) {
+            loginMode = mode;
+            const el = id => document.getElementById(id);
+            const show = (id, on) => { el(id).hidden = !on; };
+            const help = {
+                create: 'Krijo përdoruesin dhe fjalëkalimin për këtë pajisje. Porositë e ruajtura këtu nuk preken.',
+                recover: 'Shkruaj kodin e rikthimit që e ke marrë kur e krijove fjalëkalimin.',
+                code: 'Shënoje këtë kod dhe ruaje diku. Të duhet vetëm nëse e harron fjalëkalimin, dhe nuk shfaqet më.'
+            }[mode] || '';
+            el('loginHelp').textContent = help;
+            show('loginHelp', !!help);
+            show('usernameInput', mode === 'create' || mode === 'login');
+            show('passwordInput', mode === 'create' || mode === 'login');
+            show('passwordRepeat', mode === 'create');
+            show('recoveryInput', mode === 'recover');
+            show('recoveryCode', mode === 'code');
+            show('forgotBtn', mode === 'login' || mode === 'recover');
+            el('forgotBtn').textContent = mode === 'recover' ? 'Kthehu te hyrja' : 'Kam harruar fjalëkalimin';
+            el('passwordInput').autocomplete = mode === 'create' ? 'new-password' : 'current-password';
+            el('loginBtnText').textContent = { create: 'Krijo dhe vazhdo', recover: 'Vazhdo', code: 'E ruajta, hyr në sistem' }[mode] || 'Hyr në Sistem';
+            ['passwordInput', 'passwordRepeat', 'recoveryInput'].forEach(id => { el(id).value = ''; });
+        }
+
+        function enterSystem() {
+            localStorage.setItem('adon_login', 'true');
+            wrongTries = 0;
+            login();
+        }
+
+        function wrongTry(message) {
+            wrongTries++;
+            if (wrongTries >= 5) {
+                lockedUntil = Date.now() + 30000;
+                wrongTries = 0;
+                message = 'Shumë prova të gabuara. Prit 30 sekonda.';
+            }
+            showNotification(message, 'error');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const value = id => document.getElementById(id).value;
+            const btn = document.getElementById('loginBtn');
+            if (btn.disabled) return;
+            if (Date.now() < lockedUntil) {
+                showNotification('Prit pak para se të provosh përsëri.', 'error');
+                return;
+            }
+            btn.disabled = true;
+            try {
+                if (loginMode === 'create') {
+                    const user = value('usernameInput').trim();
+                    const pass = value('passwordInput');
+                    if (!user) return showNotification('Shkruaj një përdorues.', 'error');
+                    if (pass.length < 8) return showNotification('Fjalëkalimi duhet të ketë së paku 8 shenja.', 'error');
+                    if (pass.toLowerCase() === user.toLowerCase()) return showNotification('Fjalëkalimi nuk mund të jetë i njëjtë me përdoruesin.', 'error');
+                    if (pass !== value('passwordRepeat')) return showNotification('Fjalëkalimet nuk përputhen.', 'error');
+                    const code = newRecoveryCode();
+                    pendingAuth = { user, pass: await makeHash(pass), recovery: await makeHash(code.replace(/-/g, '')) };
+                    document.getElementById('recoveryCode').textContent = code;
+                    setLoginMode('code');
+                } else if (loginMode === 'code') {
+                    localStorage.setItem(AUTH_KEY, JSON.stringify(pendingAuth));
+                    pendingAuth = null;
+                    document.getElementById('recoveryCode').textContent = '';
+                    enterSystem();
+                } else if (loginMode === 'recover') {
+                    const code = value('recoveryInput').toUpperCase().replace(/[^A-Z0-9]/g, '');
+                    if (await matches(code, readAuth().recovery)) setLoginMode('create');
+                    else wrongTry('Kodi i rikthimit nuk është i saktë.');
+                } else {
+                    const auth = readAuth();
+                    const ok = await matches(value('passwordInput'), auth.pass);
+                    if (ok && value('usernameInput').trim().toLowerCase() === auth.user.toLowerCase()) {
+                        enterSystem();
+                    } else {
+                        document.getElementById('passwordInput').value = '';
+                        document.getElementById('passwordInput').focus();
+                        wrongTry('Përdoruesi ose fjalëkalimi është i gabuar!');
+                    }
+                }
+            } finally {
+                btn.disabled = false;
             }
         }
 
@@ -2867,8 +2974,7 @@
                 localStorage.removeItem('adon_login');
                 document.getElementById('loginContainer').style.display = 'flex';
                 document.getElementById('appContainer').style.display = 'none';
-                document.getElementById('usernameInput').value = 'admin';
-                document.getElementById('passwordInput').value = '';
+                setLoginMode(readAuth() ? 'login' : 'create');
                 document.getElementById('usernameInput').focus();
             }
         }
